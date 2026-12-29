@@ -12,7 +12,7 @@ class SecretScannerTest {
 
     @Test
     fun `detects AWS, GitHub, and Anthropic secrets and redacts raw values`() {
-        val fakeAws = "AKIA" + "IOSFODNN7PRODKEY99"
+        val fakeAws = "AKIA" + "IOSFODNN7PRODK99"
         val fakeGh = "ghp_" + "1234567890abcdef1234567890abcdef1234"
         val fakeClaude = "sk-ant-" + "api03-Zx9KqLmNpQrStUvWxYz0123456789abcdef"
         val sample = """

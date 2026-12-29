@@ -26,14 +26,7 @@ object SecretRules {
             id = "AWS_ACCESS_KEY",
             title = "AWS Access Key ID",
             severity = Severity.CRITICAL,
-            pattern = Regex("""\b(A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b""")
-        ),
-        SecretRule(
-            id = "OPENAI_API_KEY",
-            title = "OpenAI API Key",
-            severity = Severity.CRITICAL,
-            pattern = Regex("""\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}\b"""),
-            minEntropy = 3.2
+            pattern = Regex("""\b(?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b""")
         ),
         SecretRule(
             id = "ANTHROPIC_API_KEY",
@@ -43,10 +36,17 @@ object SecretRules {
             minEntropy = 3.2
         ),
         SecretRule(
+            id = "OPENAI_API_KEY",
+            title = "OpenAI API Key",
+            severity = Severity.CRITICAL,
+            pattern = Regex("""\bsk-(?!ant-)(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}\b"""),
+            minEntropy = 3.2
+        ),
+        SecretRule(
             id = "GITHUB_PAT",
             title = "GitHub Personal Access Token",
             severity = Severity.CRITICAL,
-            pattern = Regex("""\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b""")
+            pattern = Regex("""\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b""")
         ),
         SecretRule(
             id = "STRIPE_LIVE_KEY",
