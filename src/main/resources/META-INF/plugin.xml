@@ -1,0 +1,57 @@
+<idea-plugin>
+    <id>com.onionkimchi.envsecretguard</id>
+    <name>EnvSecret Guard</name>
+    <vendor email="support@onionkimchi.dev" url="https://onionkimchi.dev">OnionKimchi Labs</vendor>
+
+    <description><![CDATA[
+        <b>EnvSecret Guard</b> is a 100% offline, zero-server JetBrains IDE plugin that prevents accidental
+        credential leaks and catches <code>.env</code> configuration drift before code ever leaves your machine.
+        <ul>
+            <li><b>Local Secret Leak Guard</b>: Detects AWS, OpenAI, Anthropic, GitHub, Stripe, Slack, PEM private keys, and high-entropy tokens inline.</li>
+            <li><b>.env Parity Diff &amp; Safe Template Generator</b>: Compares <code>.env</code> vs <code>.env.example</code> for missing keys, extra keys, and unmasked template secrets.</li>
+            <li><b>Zero Data Egress</b>: Runs strictly inside your local IDE JVM. Zero cloud servers, zero telemetry.</li>
+        </ul>
+    ]]></description>
+
+    <!--
+      Official JetBrains Marketplace Paid / Freemium Product Descriptor.
+      optional="true" enables Freemium mode (Free core features + Pro features gated by CheckLicense).
+    -->
+    <product-descriptor code="PONIONENVG"
+                        release-date="20261229"
+                        release-version="10000"
+                        optional="true"/>
+
+    <!-- Compatible with all JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm, GoLand, Rider, PhpStorm, DataGrip) -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Tool Window for Secret Findings & .env Drift Inspector -->
+        <toolWindow id="EnvSecret Guard"
+                    anchor="bottom"
+                    secondary="true"
+                    factoryClass="com.onionkimchi.envsecretguard.ide.EnvSecretToolWindowFactory"/>
+
+        <!-- Real-time Editor Annotator highlighting hardcoded secrets inline -->
+        <externalAnnotator language=""
+                           implementationClass="com.onionkimchi.envsecretguard.ide.SecretLeakAnnotator"/>
+
+        <!-- Notification Group for scan summaries & license prompts -->
+        <notificationGroup id="EnvSecret Guard Notifications"
+                           displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="EnvSecretGuard.ToolsMenu"
+               text="EnvSecret Guard"
+               description="Scan local files for secrets and .env drift"
+               popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+
+            <action id="EnvSecretGuard.ScanProject"
+                    class="com.onionkimchi.envsecretguard.ide.ScanProjectSecretsAction"
+                    text="Scan Project Secrets &amp; .env Drift"
+                    description="Run local secret leak guard and .env parity check"/>
+        </group>
+    </actions>
+</idea-plugin>
