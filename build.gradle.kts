@@ -62,7 +62,7 @@ intellijPlatform {
         productDescriptor {
             code = providers.gradleProperty("pluginProductCode")
             releaseDate = providers.gradleProperty("pluginReleaseDate")
-            releaseVersion = providers.gradleProperty("pluginReleaseVersion").map { it.toInt() }
+            releaseVersion = providers.gradleProperty("pluginReleaseVersion")
             optional = true // Freemium: Core local scan works free; Pro unlocks batch gate & multi-env drift matrix
         }
 
