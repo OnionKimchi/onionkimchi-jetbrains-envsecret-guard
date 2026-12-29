@@ -19,7 +19,7 @@
     -->
     <product-descriptor code="PONIONENVG"
                         release-date="20261229"
-                        release-version="10000"
+                        release-version="10"
                         optional="true"/>
 
     <!-- Compatible with all JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm, GoLand, Rider, PhpStorm, DataGrip) -->
