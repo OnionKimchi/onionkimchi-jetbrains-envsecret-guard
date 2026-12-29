@@ -25,7 +25,11 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Run Unit Tests & Build Plugin ZIP
-        run: gradle test buildPlugin --no-daemon
+        run: gradle test buildPlugin --no-daemon --info | tail -n 120; exit ${PIPESTATUS[0]}
+
+      - name: Print Test Results on Failure
+        if: failure()
+        run: cat build/test-results/test/*.xml || true
 
       - name: Upload Plugin ZIP Artifact
         uses: actions/upload-artifact@v4
