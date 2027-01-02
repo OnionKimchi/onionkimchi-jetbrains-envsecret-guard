@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
@@ -95,7 +96,8 @@ intellijPlatform {
             VerifyPluginTask.FailureLevel.PLUGIN_STRUCTURE_WARNINGS
         )
         ides {
-            recommended()
+            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.7")
+            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2025.2.6")
         }
     }
     buildSearchableOptions = false
