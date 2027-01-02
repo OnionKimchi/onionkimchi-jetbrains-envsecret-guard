@@ -18,7 +18,7 @@
       optional="true" enables Freemium mode (Free core features + Pro features gated by CheckLicense).
     -->
     <product-descriptor code="PONIONENVG"
-                        release-date="20261229"
+                        release-date="20270102"
                         release-version="11"
                         optional="true"/>
 
