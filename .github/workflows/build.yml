@@ -27,6 +27,57 @@ jobs:
       - name: Verify Plugin Configuration, Run Unit Tests & Build Plugin ZIP
         run: gradle verifyPluginProjectConfiguration test buildPlugin --no-daemon --info | tail -n 140; exit ${PIPESTATUS[0]}
 
+      - name: Preflight Marketplace Descriptor & API Hygiene Gate
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys, zipfile
+
+          props = {}
+          with open("gradle.properties", encoding="utf-8") as f:
+              for line in f:
+                  line = line.strip()
+                  if line and not line.startswith("#") and "=" in line:
+                      k, v = line.split("=", 1)
+                      props[k.strip()] = v.strip()
+
+          zips = glob.glob("build/distributions/*.zip")
+          assert zips, "No plugin ZIP produced"
+          with zipfile.ZipFile(zips[0]) as outer:
+              jars = [n for n in outer.namelist() if n.endswith(".jar") and "/lib/" in n and "searchableOptions" not in n and "kotlin-stdlib" not in n and "annotations" not in n]
+              assert jars, f"No plugin JAR found in {zips[0]}"
+              jar_bytes = outer.read(jars[0])
+
+          import io
+          with zipfile.ZipFile(io.BytesIO(jar_bytes)) as inner:
+              xml = inner.read("META-INF/plugin.xml").decode("utf-8")
+
+          name = re.search(r"<name>(.*?)</name>", xml)
+          ver = re.search(r"<version>(.*?)</version>", xml)
+          rel_ver = re.search(r'release-version="(\d+)"', xml)
+          rel_date = re.search(r'release-date="(\d{8})"', xml)
+
+          assert name and name.group(1) == props["pluginName"], f"Name mismatch: {name and name.group(1)} != {props['pluginName']}"
+          assert ver and ver.group(1) == props["pluginVersion"], f"Version mismatch: {ver and ver.group(1)} != {props['pluginVersion']}"
+          assert rel_ver and rel_ver.group(1) == props["pluginReleaseVersion"], f"release-version mismatch"
+          assert rel_date and rel_date.group(1) == props["pluginReleaseDate"], f"release-date mismatch"
+
+          ver_digits = re.sub(r"[^0-9]", "", props["pluginVersion"])
+          assert ver_digits.startswith(props["pluginReleaseVersion"]), (
+              f"JetBrains rule violation: pluginVersion {props['pluginVersion']} digits ({ver_digits}) "
+              f"must start with release-version ({props['pluginReleaseVersion']})"
+          )
+
+          for kt in glob.glob("src/main/kotlin/**/*.kt", recursive=True):
+              src = open(kt, encoding="utf-8").read()
+              for banned in ("FileSaverDescriptor", "findFileByIoFile", "onionkimchi.dev"):
+                  assert banned not in src, f"Forbidden legacy/deprecated symbol '{banned}' found in {kt}"
+
+          print(f"PREFLIGHT GATE PASSED: {name.group(1)} v{ver.group(1)} (release-version={rel_ver.group(1)}, release-date={rel_date.group(1)})")
+          PY
+
+      - name: Run Official JetBrains Plugin Verifier (Fail on Deprecated / Incompatible APIs)
+        run: gradle verifyPlugin --no-daemon
+
       - name: Print Test Results Summary
         if: always()
         run: |
