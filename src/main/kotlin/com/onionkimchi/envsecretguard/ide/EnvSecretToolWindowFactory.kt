@@ -58,7 +58,8 @@ class EnvSecretToolWindowFactory : ToolWindowFactory, DumbAware {
         private val statusLabel = JBLabel()
         private val severityCombo = ComboBox(arrayOf("All Severities", "CRITICAL", "HIGH", "MEDIUM"))
         private val scanButton = JButton("Scan Project")
-        private val exportButton = JButton("Export Report")
+        private val exportMdButton = JButton("Export MD")
+        private val exportCsvButton = JButton("Export CSV")
 
         private val tableModel = object : DefaultTableModel(
             arrayOf("Severity", "Rule / Type", "File", "Line", "Masked Snippet"),
@@ -102,7 +103,8 @@ class EnvSecretToolWindowFactory : ToolWindowFactory, DumbAware {
                 add(JBLabel("Severity:"))
                 add(severityCombo)
                 add(scanButton)
-                add(exportButton)
+                add(exportMdButton)
+                add(exportCsvButton)
             }
 
             val topBar = JBPanel<JBPanel<*>>(BorderLayout(10, 0)).apply {
@@ -130,7 +132,8 @@ class EnvSecretToolWindowFactory : ToolWindowFactory, DumbAware {
 
             severityCombo.addActionListener { refreshTable() }
             scanButton.addActionListener { service.runProjectScan(notifyUser = true) }
-            exportButton.addActionListener { service.exportReport() }
+            exportMdButton.addActionListener { service.exportReport(asCsv = false) }
+            exportCsvButton.addActionListener { service.exportReport(asCsv = true) }
 
             findingsTable.selectionModel.addListSelectionListener { event ->
                 if (!event.valueIsAdjusting) {

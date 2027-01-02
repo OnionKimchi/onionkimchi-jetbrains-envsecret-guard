@@ -3,9 +3,8 @@ package com.onionkimchi.envsecretguard.ide
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.components.Service
-import com.intellij.openapi.fileChooser.FileChooserFactory
-import com.intellij.openapi.fileChooser.FileSaverDescriptor
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -168,11 +167,11 @@ class EnvSecretProjectService(private val project: Project) {
     }
 
     /**
-     * Prompts the user with a modern NIO-Path save dialog to export the latest audit report
-     * as Markdown (.md) or OWASP formula-injection-safe CSV (.csv).
+     * Exports the latest audit report directly to the project root as Markdown (.md)
+     * or OWASP formula-injection-safe CSV (.csv), refreshes VFS via NIO Path, and opens it in the editor.
      * Never outputs raw unmasked secrets.
      */
-    fun exportReport(): Path? {
+    fun exportReport(asCsv: Boolean = false): Path? {
         val access = CheckLicense.canUseFeature(GuardFeature.REPORT_EXPORT)
         if (!access.allowed) {
             notify(
@@ -183,17 +182,16 @@ class EnvSecretProjectService(private val project: Project) {
             return null
         }
 
-        val summary = lastSummary ?: runProjectScan(notifyUser = false)
-        val descriptor = FileSaverDescriptor(
-            "Export EnvSecret Guard Audit Report",
-            "Save audit report as Markdown (.md) or OWASP-safe CSV (.csv)"
-        )
-        val baseDir: Path? = project.basePath?.let { Path.of(it) }
-        val dialog = FileChooserFactory.getInstance().createSaveFileDialog(descriptor, project)
-        val wrapper = dialog.save(baseDir, "envsecret-audit-report.md") ?: return null
-        val targetPath = wrapper.file.toPath()
+        val basePath = project.basePath
+        if (basePath.isNullOrBlank()) {
+            notify("Export Unavailable", "Project base directory is not available.", NotificationType.WARNING)
+            return null
+        }
 
-        val content = if (targetPath.fileName.toString().endsWith(".csv", ignoreCase = true)) {
+        val summary = lastSummary ?: runProjectScan(notifyUser = false)
+        val fileName = if (asCsv) "envsecret-audit-report.csv" else "envsecret-audit-report.md"
+        val targetPath = Path.of(basePath, fileName)
+        val content = if (asCsv) {
             EnvSecretReportExporter.exportCsv(summary.findings)
         } else {
             EnvSecretReportExporter.exportMarkdown(summary, project.name)
@@ -201,10 +199,14 @@ class EnvSecretProjectService(private val project: Project) {
 
         return runCatching {
             Files.writeString(targetPath, content, StandardCharsets.UTF_8)
-            VirtualFileManager.getInstance().refreshAndFindFileByNioPath(targetPath)?.refresh(false, false)
+            val vf = VirtualFileManager.getInstance().refreshAndFindFileByNioPath(targetPath)
+            vf?.refresh(false, false)
+            if (vf != null) {
+                OpenFileDescriptor(project, vf).navigate(true)
+            }
             notify(
                 "EnvSecret Guard Report Exported",
-                "Saved security audit report to $targetPath (${summary.findings.size} finding(s)).",
+                "Saved security audit report to ${targetPath.fileName} (${summary.findings.size} finding(s)).",
                 NotificationType.INFORMATION
             )
             targetPath
