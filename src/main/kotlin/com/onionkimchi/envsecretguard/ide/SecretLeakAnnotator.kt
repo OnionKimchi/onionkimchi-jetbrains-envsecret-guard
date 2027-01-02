@@ -11,7 +11,8 @@ import com.onionkimchi.envsecretguard.core.Severity
 
 /**
  * Lightweight inline editor annotator (Free tier core feature).
- * Highlights detected secrets directly in the open editor with zero network calls.
+ * Highlights detected secrets directly in the open editor with Alt+Enter quick-fixes
+ * and zero network calls.
  */
 class SecretLeakAnnotator : ExternalAnnotator<Pair<String, String>, List<SecretFinding>>() {
     private val scanner = SecretScanner()
@@ -46,9 +47,11 @@ class SecretLeakAnnotator : ExternalAnnotator<Pair<String, String>, List<SecretF
 
             holder.newAnnotation(
                 highlight,
-                "[EnvSecret Guard] Potential ${finding.title} detected (${finding.maskedSnippet}). Move to .env or add '// envsecret-ignore'."
+                "[EnvSecret Guard] Potential ${finding.title} detected (${finding.maskedSnippet}). Press Alt+Enter to externalize or suppress."
             )
                 .range(TextRange(safeStart, safeEnd))
+                .withFix(EnvSecretQuickFixIntention.externalize(finding))
+                .withFix(EnvSecretQuickFixIntention.suppress(finding))
                 .create()
         }
     }

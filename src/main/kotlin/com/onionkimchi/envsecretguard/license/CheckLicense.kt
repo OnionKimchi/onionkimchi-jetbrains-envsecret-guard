@@ -26,7 +26,8 @@ enum class GuardFeature(val requiresPro: Boolean, val label: String) {
     PROJECT_BATCH_SCAN(true, "Full Project & Pre-Commit Batch Secret Scan"),
     MULTI_ENV_DRIFT_MATRIX(true, "Multi-Environment (.env.dev/.staging/.prod) Drift Matrix"),
     CUSTOM_ALLOWLIST_RULES(true, "Custom Regex Rules & Team Allowlists"),
-    SAFE_EXAMPLE_EXPORT(true, "One-Click Sanitized .env.example Export")
+    SAFE_EXAMPLE_EXPORT(true, "One-Click Sanitized .env.example Export"),
+    REPORT_EXPORT(true, "Markdown & OWASP-Safe CSV Audit Report Export")
 }
 
 /**

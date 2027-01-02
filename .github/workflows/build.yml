@@ -24,10 +24,17 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Run Unit Tests & Build Plugin ZIP
-        run: gradle test buildPlugin --no-daemon --info | tail -n 120; exit ${PIPESTATUS[0]}
+      - name: Verify Plugin Configuration, Run Unit Tests & Build Plugin ZIP
+        run: gradle verifyPluginProjectConfiguration test buildPlugin --no-daemon --info | tail -n 140; exit ${PIPESTATUS[0]}
 
-      - name: Print Test Results on Failure
+      - name: Print Test Results Summary
+        if: always()
+        run: |
+          for f in build/test-results/test/TEST-*.xml; do
+            [ -e "$f" ] && head -n 5 "$f"
+          done
+
+      - name: Print Full Test Results on Failure
         if: failure()
         run: cat build/test-results/test/*.xml || true
 
